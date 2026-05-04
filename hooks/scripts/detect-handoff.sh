@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
-# detect-handoff.sh — SessionStart hook that surfaces HANDOFF.md when present
+# detect-handoff.sh — SessionStart hook that surfaces HANDOFF.md when present.
 # Quiet on success (no HANDOFF.md found = no output). Non-blocking.
+# Honors .claude/.ccairn-quiet (shared family flag) — silences output if present.
 set +e
+
+# --- Family quiet-flag gate ---
+PROJ_ROOT_FOR_QUIET=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+if [[ -f "$PROJ_ROOT_FOR_QUIET/.claude/.ccairn-quiet" ]]; then
+  exit 0
+fi
 
 HANDOFF=""
 

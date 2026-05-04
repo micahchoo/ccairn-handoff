@@ -1,8 +1,14 @@
 # ccairn-handoff
 
+> Part of the **ccairn** family of Claude Code plugins for session lifecycle.
+> Companions: ccairn-handoff (this — session boundaries) · [ccairn-librarian](https://github.com/micahchoo/ccairn-librarian) (`.claude/` stewardship).
+> Family overview: [github.com/micahchoo/ccairn](https://github.com/micahchoo/ccairn).
+
 > *Cairns are stone markers left by previous travelers showing the way through unfamiliar terrain.*
 
-**Session continuity for long, decision-dense Claude Code sessions.** When context fills up, write a structured `HANDOFF.md` — a cairn the next agent can verify and resume from. When you start a new session in a project with a HANDOFF.md, the bundled SessionStart hook auto-detects it and prompts you to validate.
+**Session continuity for long, decision-dense Claude Code sessions.** When context fills up, write a structured `HANDOFF.md` — a cairn the next traveler can verify and resume from. When you start a new session in a project with a HANDOFF.md, the bundled SessionStart hook auto-detects it and prompts you to validate.
+
+**Event-driven, not state-driven.** This plugin fires when there is a specific *artifact* to act on (a HANDOFF.md you wrote at the end of the previous trip). Its sibling [ccairn-librarian](https://github.com/micahchoo/ccairn-librarian) fires on directory *conditions* (your `.claude/` has drifted) — different cadence, complementary scope.
 
 ## Who this is for
 
@@ -231,9 +237,25 @@ If any of these miss for your workflow, the plugin needs tuning, not patience.
 
 </details>
 
-## Companion plugins
+## Install order & what changes when both plugins are present
 
-- **[ccairn-librarian](https://github.com/micahchoo/ccairn-librarian)** — `.claude/` directory steward. Catalog, audit, split CLAUDE.md, migrate user→project, prune, persist reference docs. Different scope (the home base between trips, not the trip itself), same `ccairn-*` naming family. Install both for the full session lifecycle.
+Either order works — neither plugin depends on the other. Common sequencing:
+
+1. **Install ccairn-handoff first** if your immediate pain is *running out of context mid-session*. You'll get `/handoff`, `/check-handoff`, `/triage`, and a SessionStart hook that detects HANDOFF.md.
+2. **Install [ccairn-librarian](https://github.com/micahchoo/ccairn-librarian) second** when you notice `.claude/` rot — bloated CLAUDE.md, mystery skills, stale reference docs.
+
+When both are installed, they don't overlap because they own different surfaces:
+
+| Surface | Owns | Why no overlap |
+|---|---|---|
+| `HANDOFF.md` lifecycle (write, validate, resume) | ccairn-handoff | librarian doesn't touch session artifacts. |
+| `.claude/INDEX.md`, `rules/`, `docs/`, `archive/` reorganization | ccairn-librarian | handoff doesn't reorganize the directory. |
+| SessionStart "you have a HANDOFF.md, run /check-handoff" | ccairn-handoff (`detect-handoff.sh`) | Single artifact, single nudge. |
+| SessionStart "your .claude/ has drifted" | ccairn-librarian (`ccairn-librarian-bus.sh`) | Composite directory state, single dispatcher. |
+| Architectural snapshot of `.claude/` (hooks/skills/plugins) | ccairn-handoff (`config-lens-structural.sh`) — populates HANDOFF.md's Infrastructure Delta section. | librarian's `metastructure-audit.sh` is *meta*structure (depth budgets, MANIFEST/EXPIRATION markers) — orthogonal lens on the same substrate. |
+| Quieting nudges per project | Both honor `.claude/.ccairn-quiet` | Shared family flag silences both plugins' SessionStart output. |
+
+Family overview repo: **[github.com/micahchoo/ccairn](https://github.com/micahchoo/ccairn)** — manifest of plugins, design philosophy, family axes.
 
 ## Roadmap & known limitations
 
