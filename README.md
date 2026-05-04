@@ -79,14 +79,35 @@ Each integration is **optional**. The plugin checks via `command -v` (CLI tools)
 | **mulch** (`ml` CLI) | • Close-loop agent persists 8 learning categories as JSONL records<br>• `HANDOFF-expertise.md` sidecar (structured domain knowledge for next agent)<br>• Assumption check — "did any assumptions prove wrong?" surfaced in handoff |
 | **seeds** (`sd` CLI) | • In-progress issue sweep at handoff (updates and closes issues at session end)<br>• Triage queue surfaced on resume<br>• Deferred work tracked across sessions, not just in HANDOFF.md prose |
 | **qmd MCP** | • **Claim validation:** load-bearing claims are queried against your mulch/skills/memory collections; vanished references get `⚠ unverified:` prefix in HANDOFF.md<br>• Knowledge-state restore on resume (productive collections noted, gaps identified)<br>*Scope:* validates claims about mulch/skill/memory content — not source code. |
-| **context MCP** | • On resume, gap-packages noted in prior session's Knowledge State are auto-indexed before work starts — no re-discovery |
+| **context MCP** *(@neuledge/context — **not** context-mode)* | • On resume, gap-packages noted in prior session's Knowledge State are auto-indexed before work starts — no re-discovery of library docs |
 
-Install pointers:
+> **Disambiguation note:** the "context" referenced here is **[@neuledge/context](https://github.com/neuledge/context)** — a local-first documentation MCP for indexing library docs (`get_docs`, `search_packages`, `download_package`). It is **not** the [context-mode plugin](https://github.com/anthropics/claude-plugins) for batching tool output. Both are useful; only the @neuledge one is referenced by ccairn-handoff.
 
-- mulch: see the mulch CLI repository.
-- seeds: see the seeds CLI repository.
-- qmd MCP: register in `~/.claude.json` under `mcpServers` — see qmd's repo for the binary path.
-- context MCP: install the context-mode plugin from your marketplace.
+### Install commands
+
+```bash
+# mulch — structured project expertise records
+bun install -g @os-eco/mulch-cli       # provides `ml`
+# Repo: https://github.com/jayminwest/mulch
+
+# seeds — git-native issue tracking
+bun install -g @os-eco/seeds-cli       # provides `sd`
+# Repo: https://github.com/jayminwest/seeds
+
+# qmd — markdown corpus search (MCP)
+bun install -g @tobilu/qmd             # provides `qmd`
+# Repo: https://github.com/tobi/qmd
+# Then register in ~/.claude.json:
+#   "qmd": { "type": "stdio", "command": "qmd", "args": ["mcp"] }
+
+# context — library docs MCP (@neuledge, NOT context-mode)
+npm install -g @neuledge/context       # provides `context`
+# Repo: https://github.com/neuledge/context
+# Then register in ~/.claude.json:
+#   "context": { "type": "stdio", "command": "context", "args": ["serve"] }
+```
+
+After registering MCP servers in `~/.claude.json`, restart Claude Code so the new servers load.
 
 ## Example HANDOFF.md output
 
