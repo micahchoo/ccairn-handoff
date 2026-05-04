@@ -26,7 +26,7 @@ metadata:
 
 2. **Validate** — spot-check that referenced files/scripts/artifacts still exist. Flag missing items.
 
-3. **Seeds context** (if `.seeds/` exists and `sd` is installed): `sd prime` then `sd ready`. Always run `sd list --label needs-triage` — if non-empty, surface to user before proceeding (triage likely needs to run first). Claim issues you'll work on with `sd update --assignee "agent"`.
+3. **Seeds context** (if `.seeds/` exists and `sd` is installed): `sd prime` then `sd ready`. Always run `sd list --label needs-triage` — if non-empty, surface to user and recommend running `/triage` (the bundled triage skill in this same plugin) before starting new work. Claim issues you'll work on with `sd update --assignee "agent"`.
 
 3a. **App dev bootstrap** — if `init.sh` exists: run `chmod +x init.sh && ./init.sh` to bootstrap the dev environment. If `feature_list.json` exists: count passing/total and report progress. Then regression-test 2-3 existing `passes:true` features (using Playwright if available, else curl) to verify no silent breakage. Fix regressions before new work.
 

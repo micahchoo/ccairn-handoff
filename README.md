@@ -45,8 +45,9 @@ That's the loop. With zero optional integrations installed, you get a working ha
 |---|---|
 | `/handoff` | You want to wrap up a session — explicit user trigger, or when context pressure is high. |
 | `/check-handoff` | You're starting a new session in a project with a `HANDOFF.md`. |
+| `/triage` | The seeds `needs-triage` queue has accumulated (created by the close-loop agent and other automation) and you want to walk it: approve / defer / discard. |
 
-The SessionStart hook will also nudge you toward `/check-handoff` automatically when it sees a `HANDOFF.md`.
+The SessionStart hook will nudge you toward `/check-handoff` automatically when it sees a `HANDOFF.md`. `/check-handoff` will surface the triage queue if non-empty and recommend `/triage` before starting work.
 
 ### Under the hood
 
@@ -54,7 +55,8 @@ The SessionStart hook will also nudge you toward `/check-handoff` automatically 
 |---|---|
 | `skills/handoff/` | The writer skill — produces a structured HANDOFF.md and (optionally) a HANDOFF-expertise.md sidecar. |
 | `skills/check-handoff/` | The reader skill — validates and reconciles HANDOFF.md, proposes a session plan. |
-| `agents/record-extractor.md` | Slimmed close-loop agent dispatched by the writer. Extracts 8 categories of learnings (decisions, conventions, references, failures, plan-changes, corrections, clarifications, learnings) to mulch + seeds when those are installed. |
+| `skills/triage/` | Walks the seeds `needs-triage` queue at session boundaries — closes the loop on issues created by the close-loop agent and other automation. Hard dep on `sd`. |
+| `agents/record-extractor.md` | Slimmed close-loop agent dispatched by the writer. Extracts 8 categories of learnings (decisions, conventions, references, failures, plan-changes, corrections, clarifications, learnings) to mulch + seeds when those are installed. May produce `needs-triage` issues that `/triage` then processes. |
 | `hooks/hooks.json` + `hooks/scripts/detect-handoff.sh` | SessionStart hook that auto-detects HANDOFF.md and surfaces it. |
 | `scripts/readme-seam-check.sh` | Doc freshness check — flags drift between README claims and codebase ground truth. |
 | `scripts/config-lens-structural.sh` | Infrastructure snapshot — produces a structural inventory of a `.claude/` config directory. |
@@ -77,7 +79,7 @@ Each integration is **optional**. The plugin checks via `command -v` (CLI tools)
 | Integration | Unlocks |
 |---|---|
 | **mulch** (`ml` CLI) | • Close-loop agent persists 8 learning categories as JSONL records<br>• `HANDOFF-expertise.md` sidecar (structured domain knowledge for next agent)<br>• Assumption check — "did any assumptions prove wrong?" surfaced in handoff |
-| **seeds** (`sd` CLI) | • In-progress issue sweep at handoff (updates and closes issues at session end)<br>• Triage queue surfaced on resume<br>• Deferred work tracked across sessions, not just in HANDOFF.md prose |
+| **seeds** (`sd` CLI) | • In-progress issue sweep at handoff (updates and closes issues at session end)<br>• Triage queue surfaced on resume; `/triage` walks it<br>• Deferred work tracked across sessions, not just in HANDOFF.md prose |
 | **qmd MCP** | • **Claim validation:** load-bearing claims are queried against your mulch/skills/memory collections; vanished references get `⚠ unverified:` prefix in HANDOFF.md<br>• Knowledge-state restore on resume (productive collections noted, gaps identified)<br>*Scope:* validates claims about mulch/skill/memory content — not source code. |
 | **context MCP** *(@neuledge/context — **not** context-mode)* | • On resume, gap-packages noted in prior session's Knowledge State are auto-indexed before work starts — no re-discovery of library docs |
 
@@ -228,6 +230,10 @@ If any of these miss for your workflow, the plugin needs tuning, not patience.
 | check-handoff #9 (infrastructure drift) | bundled script | n/a |
 
 </details>
+
+## Companion plugins
+
+- **[ccairn-librarian](https://github.com/micahchoo/ccairn-librarian)** — `.claude/` directory steward. Catalog, audit, split CLAUDE.md, migrate user→project, prune, persist reference docs. Different scope (the home base between trips, not the trip itself), same `ccairn-*` naming family. Install both for the full session lifecycle.
 
 ## Roadmap & known limitations
 
