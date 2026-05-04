@@ -1,0 +1,19 @@
+{
+  "name": "ccairn-handoff",
+  "version": "1.0.0",
+  "description": "Session continuity for Claude Code — markers left for the next traveler. Write HANDOFF.md when context fills up so a fresh agent can resume, and read HANDOFF.md to pick up where the prior session left off. Bundles writer skill, reader skill, slash commands, SessionStart auto-detect hook, a slimmed close-loop record-extractor agent, and helper scripts. Optional integrations: mulch (ml), seeds (sd), qmd MCP, context MCP — all degrade gracefully when absent.",
+  "author": {
+    "name": "Micah",
+    "url": "https://github.com/micahchoo"
+  },
+  "homepage": "https://github.com/micahchoo/ccairn-handoff",
+  "repository": "https://github.com/micahchoo/ccairn-handoff",
+  "license": "MIT",
+  "keywords": [
+    "handoff",
+    "session-continuity",
+    "context-management",
+    "workflow",
+    "claude-code"
+  ]
+}
